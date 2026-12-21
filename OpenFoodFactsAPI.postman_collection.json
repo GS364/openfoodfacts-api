@@ -439,6 +439,475 @@
           ]
         },
         {
+          "name": "Only required fields",
+          "item": [
+            {
+              "name": "Only required fields",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is valid JSON\", function () {",
+                      "    pm.response.to.be.json;",
+                      "});",
+                      "",
+                      "pm.test(\"Product Saved\", function () {",
+                      "    const body = pm.response.json();",
+                      "",
+                      "    pm.expect(body.status).to.eql(1);",
+                      "    pm.expect(body.status_verbose).to.eql(\"fields saved\");",
+                      "});",
+                      "",
+                      "pm.test(\"Response time is below 3000 ms\", function () {",
+                      "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      ""
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "user_id",
+                      "value": "{{user_id}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{user_pass}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "code",
+                      "value": "9990000000084",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_name",
+                      "value": "OFF-API-QA",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_version",
+                      "value": "1.0",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_uuid",
+                      "value": "{{app_uuid}}",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/cgi/product_jqm2.pl",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "cgi",
+                    "product_jqm2.pl"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Verify product with only required fields",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is JSON\", function () {",
+                      "    pm.response.to.be.json;",
+                      "});",
+                      "",
+                      "pm.test(\"Response contains a product object\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.property(\"product\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v3.6/product/9990000000084",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v3.6",
+                    "product",
+                    "9990000000084"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Unknown field",
+          "item": [
+            {
+              "name": "Unknown field",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is valid JSON\", function () {",
+                      "    pm.response.to.be.json;",
+                      "});",
+                      "",
+                      "pm.test(\"Product Saved\", function () {",
+                      "    const body = pm.response.json();",
+                      "",
+                      "    pm.expect(body.status).to.eql(1);",
+                      "    pm.expect(body.status_verbose).to.eql(\"fields saved\");",
+                      "});",
+                      "",
+                      "pm.test(\"Response time is below 3000 ms\", function () {",
+                      "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      ""
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "code",
+                      "value": "9990000000029",
+                      "type": "text"
+                    },
+                    {
+                      "key": "product_name",
+                      "value": "Test Product 008 Unknown field",
+                      "type": "text"
+                    },
+                    {
+                      "key": "brands",
+                      "value": "OFF QA Test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "generic_name",
+                      "value": "Test food product",
+                      "type": "text"
+                    },
+                    {
+                      "key": "quantity",
+                      "value": "100 g",
+                      "type": "text"
+                    },
+                    {
+                      "key": "countries",
+                      "value": "Spain",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_name",
+                      "value": "OFF-API-QA",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_version",
+                      "value": "1.0",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_uuid",
+                      "value": "{{app_uuid}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "qa_unknown_field",
+                      "value": "Test field",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/cgi/product_jqm2.pl",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "cgi",
+                    "product_jqm2.pl"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Verify unknown fields",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const body = pm.response.json();",
+                      "const product = body.product;",
+                      "",
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is JSON\", function () {",
+                      "    pm.response.to.be.json;",
+                      "});",
+                      "",
+                      "pm.test(\"Response contains a product object\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.property(\"product\");",
+                      "});",
+                      "",
+                      "pm.test(\"Product barcode matches\", function () {",
+                      "    pm.expect(product.code).to.eql(\"9990000000029\");",
+                      "});",
+                      "",
+                      "pm.test(\"Unknown field is not present in product response\", function () {",
+                      "    pm.expect(product).to.not.have.property(\"qa_unknown_field\");",
+                      "});",
+                      "",
+                      "pm.test(\"No API errors returned\", function () {",
+                      "    pm.expect(body.errors).to.be.an(\"array\").that.is.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v3.6/product/9990000000029",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v3.6",
+                    "product",
+                    "9990000000029"
+                  ]
+                },
+                "description": "**Negative test - Unknown POST parameter**\n\n**Purpose:** Verify how the legacy API handles an unrecognized form parameter.\n\n**Input:** `qa_unknown_field = Test field`\n\n**Actual:**\n\n- POST request was accepted.\n    \n- Product was successfully created.\n    \n- Unknown parameter was not present in the GET response.\n    \n- No API errors or warnings were returned.\n    \n\n**Conclusion:** The API accepted the request and did not expose the unknown parameter in the retrieved product data."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "HTML markup in product name",
+          "item": [
+            {
+              "name": "Set HTML markup in product name",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is valid JSON\", function () {",
+                      "    pm.response.to.be.json;",
+                      "});",
+                      "",
+                      "pm.test(\"Product Saved\", function () {",
+                      "    const body = pm.response.json();",
+                      "",
+                      "    pm.expect(body.status).to.eql(1);",
+                      "    pm.expect(body.status_verbose).to.eql(\"fields saved\");",
+                      "});",
+                      "",
+                      "pm.test(\"Response time is below 3000 ms\", function () {",
+                      "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      ""
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "code",
+                      "value": "9990000000036",
+                      "type": "text"
+                    },
+                    {
+                      "key": "product_name",
+                      "value": "<escape><b>Test Product 9</b></escape>",
+                      "type": "text"
+                    },
+                    {
+                      "key": "brands",
+                      "value": "OFF QA Test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "generic_name",
+                      "value": "Test food product",
+                      "type": "text"
+                    },
+                    {
+                      "key": "quantity",
+                      "value": "100 g",
+                      "type": "text"
+                    },
+                    {
+                      "key": "countries",
+                      "value": "Spain",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_name",
+                      "value": "OFF-API-QA",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_version",
+                      "value": "1.0",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_uuid",
+                      "value": "{{app_uuid}}",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/cgi/product_jqm2.pl",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "cgi",
+                    "product_jqm2.pl"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Verify HTML markup product name",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is JSON\", function () {",
+                      "    pm.response.to.be.json;",
+                      "});",
+                      "",
+                      "pm.test(\"Response contains a product object\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.property(\"product\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v3.6/product/9990000000036",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v3.6",
+                    "product",
+                    "9990000000036"
+                  ]
+                },
+                "description": "**Negative test - HTML markup in product_name**\n\n**Purpose:** Verify how the legacy API handles an unrecognized form parameter.\n\n**Input:** `product_name = **Test Product 9**`\n\n**Actual:**\n\n- HTML markup should not be stored as part of the product name.\n    \n\n**Conclusion:** TAPI removed the HTML tags and saved the plain text value Test Product 9."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
           "name": "Existing product",
           "event": [
             {
@@ -1083,8 +1552,7 @@
           },
           "response": []
         }
-      ],
-      "description": "### Functional Tests\n\n**Purpose:** Verify the core product management functionality of the Open Food Facts API.\n\n**Scope:** 10 test cases covering:\n\n- Product retrieval (GET)\n    \n- Product creation (POST)\n    \n- Product updates and partial updates (POST according to legacy)\n    \n- Data persistence and consistency\n    \n- Authentication-related behavior\n    \n- Missing and invalid input handling\n    \n- Repeated requests and ingredient updates\n    \n\n**Validation:** Requests are validated using Postman scripts, checking HTTP status codes, response structure, operation status and persisted product data.\n\n**Environment:** Open Food Facts Staging API.\n\n**Test Type:** Manual API Testing"
+      ]
     },
     {
       "name": "Data validation",
@@ -1940,6 +2408,481 @@
                   ]
                 },
                 "description": "**Negative Test - Non-numeric value in nutritional field**\n\n**Input:** `nutriment_carbohydrates = sixty`\n\n**Expected:** API should handle the invalid nutritional value without silently storing it as a valid numeric value.\n\n**Actual:**\n\n- POST accepted the request.\n    \n- Product was created successfully.\n    \n- Invalid value `sixty` was not preserved.\n    \n- GET returned `carbohydrates.value = 0`.\n    \n- Data quality errors related to nutritional inconsistencies were generated."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Special chars in product name",
+          "item": [
+            {
+              "name": "Set special chars in product name",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is valid JSON\", function () {",
+                      "    pm.response.to.be.json;",
+                      "});",
+                      "",
+                      "pm.test(\"Product Saved\", function () {",
+                      "    const body = pm.response.json();",
+                      "",
+                      "    pm.expect(body.status).to.eql(1);",
+                      "    pm.expect(body.status_verbose).to.eql(\"fields saved\");",
+                      "});",
+                      "",
+                      "pm.test(\"Response time is below 3000 ms\", function () {",
+                      "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      ""
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "code",
+                      "value": "9990000000043",
+                      "type": "text"
+                    },
+                    {
+                      "key": "product_name",
+                      "value": "Tést product ñ & кириллица 010",
+                      "type": "text"
+                    },
+                    {
+                      "key": "brands",
+                      "value": "OFF QA Test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "generic_name",
+                      "value": "Test food product",
+                      "type": "text"
+                    },
+                    {
+                      "key": "quantity",
+                      "value": "100 g",
+                      "type": "text"
+                    },
+                    {
+                      "key": "countries",
+                      "value": "Spain",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_name",
+                      "value": "OFF-API-QA",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_version",
+                      "value": "1.0",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_uuid",
+                      "value": "{{app_uuid}}",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/cgi/product_jqm2.pl",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "cgi",
+                    "product_jqm2.pl"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Verify special chars in product name",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is JSON\", function () {",
+                      "    pm.response.to.be.json;",
+                      "});",
+                      "",
+                      "pm.test(\"Response contains a product object\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.property(\"product\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v3.6/product/9990000000043",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v3.6",
+                    "product",
+                    "9990000000043"
+                  ]
+                },
+                "description": "**Validation test - Special characters and Unicode support**\n\n**Purpose:** Verify that the API correctly handles special characters, accented letters and non-Latin characters in text fields.\n\n**Input:** `Tést product ñ & кириллица 010`\n\n**Actual:**\n\n- POST request was accepted.\n    \n- Product was successfully created.\n    \n- All submitted characters were preserved exactly in the GET response.\n    \n- No character corruption or unexpected transformations occurred.\n    \n- No API errors or warnings were returned.\n    \n\n**Conclusion:** The API correctly handled the submitted special characters and Unicode text, preserving the original value in the retrieved product data."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Max length",
+          "item": [
+            {
+              "name": "Set max length product name & ingredients",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is valid JSON\", function () {",
+                      "    pm.response.to.be.json;",
+                      "});",
+                      "",
+                      "pm.test(\"Product Saved\", function () {",
+                      "    const body = pm.response.json();",
+                      "",
+                      "    pm.expect(body.status).to.eql(1);",
+                      "    pm.expect(body.status_verbose).to.eql(\"fields saved\");",
+                      "});",
+                      "",
+                      "pm.test(\"Response time is below 3000 ms\", function () {",
+                      "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      ""
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "code",
+                      "value": "9990000000050",
+                      "type": "text"
+                    },
+                    {
+                      "key": "product_name",
+                      "value": "Qui labore esse ea qui cupidatat eu adipisicing laborum est veniam amet anim sit qui. Enim veniam consectetur culpa in sit ea sunt occaecat ipsum. Esse qui dolor incididunt. Laboris aute non cillum excepteur tempor amet proident deserunt est laboris laboris. Et sit occaecat ex velit.\nQui aliqua do ut. Duis mollit reprehenderit sint magna officia ad consequat eu velit irure et ullamco. Non et eiusmod aute commodo culpa quis labore labore consequat ex consequat nostrud excepteur in est. Non magna sit excepteur amet do eu sunt magna elit culpa veniam. Sit nostrud quis dolor ullamco mollit eu.\nEiusmod eu ipsum esse. Ea deserunt est ex quis cupidatat excepteur. Sunt in dolor ex voluptate ut non proident nisi velit incididunt dolor quis do. Enim cillum sint Lorem minim quis aliqua amet cupidatat velit cillum nostrud non.\nOccaecat velit nulla enim fugiat elit occaecat eu dolor. Dolor nisi aliqua nulla laboris do dolor Lorem do ipsum proident. Commodo laborum consequat tempor id quis. Deserunt anim commodo qui amet officia eu.\nConsequat sit nulla velit adipisicing dolore excepteur Lorem esse ea consectetur occaecat occaecat deserunt non. Enim cupidatat mollit elit excepteur eu ad non quis. Reprehenderit reprehenderit est aliqua in ea magna ipsum eu est officia quis ut. Laboris sint pariatur sint sunt dolore anim ex incididunt consectetur. Mollit sint duis do fugiat. Ex culpa pariatur anim velit excepteur laborum elit et adipisicing velit.\nAdipisicing cupidatat culpa do irure mollit et dolor aliqua laborum ea anim eiusmod. Sunt aute commodo exercitation velit mollit duis. Consequat consequat cillum dolor. Ad proident ad culpa duis veniam ad amet tempor ipsum dolore. Magna laboris quis amet eu ea ut aliquip. In irure tempor aliquip commodo ut est dolore commodo cupidatat in minim ut. Non ullamco fugiat enim irure eu velit ex aliquip dolor do tempor pariatur. Anim magna incididunt et exercitation et nostrud adipisicing eu elit ex ex adipisicing est incididunt.\nVeniam reprehenderit dolore anim ex do duis nisi Lorem. Voluptate quis quis in amet irure nisi ut ut magna velit cupidatat laboris id laboris id. Laborum eu anim ex ullamco. Non eiusmod quis magna eiusmod qui ea culpa voluptate proident velit. Cupidatat nulla enim consectetur aliqua minim. Ex anim et et est ea consectetur culpa eu.\nDolor pariatur ex excepteur elit ex ut ipsum. Mollit eu anim aute tempor laboris qui sit esse cupidatat sit laborum tempor reprehenderit. Duis duis velit duis mollit incididunt cillum amet. Enim nostrud deserunt aute ad. Ex mollit duis elit veniam irure proident laborum ut.\nNisi laboris officia ipsum ex anim proident. Irure do eu aute sit anim ut labore sit dolor occaecat minim cupidatat ad velit. Nostrud ea velit dolore eiusmod cillum aliqua minim esse eiusmod. Cillum reprehenderit et pariatur consectetur proident ea aliquip et ex reprehenderit aliqua.\nElit deserunt Lorem ad cupidatat consequat aute laborum labore. Aute eu sunt pariatur qui sit adipisicing est adipisicing ullamco quis incididunt. Dolor sit officia velit fugiat eu veniam culpa elit nisi ad. Anim nisi officia aliqua esse irure fugiat. Duis commodo veniam sunt amet cillum.",
+                      "type": "text"
+                    },
+                    {
+                      "key": "brands",
+                      "value": "OFF QA Test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "generic_name",
+                      "value": "Test food product",
+                      "type": "text"
+                    },
+                    {
+                      "key": "quantity",
+                      "value": "100 g",
+                      "type": "text"
+                    },
+                    {
+                      "key": "countries",
+                      "value": "Spain",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_name",
+                      "value": "OFF-API-QA",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_version",
+                      "value": "1.0",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_uuid",
+                      "value": "{{app_uuid}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "ingredients_text_en",
+                      "value": "Qui labore esse ea qui cupidatat eu adipisicing laborum est veniam amet anim sit qui. Enim veniam consectetur culpa in sit ea sunt occaecat ipsum. Esse qui dolor incididunt. Laboris aute non cillum excepteur tempor amet proident deserunt est laboris laboris. Et sit occaecat ex velit.\nQui aliqua do ut. Duis mollit reprehenderit sint magna officia ad consequat eu velit irure et ullamco. Non et eiusmod aute commodo culpa quis labore labore consequat ex consequat nostrud excepteur in est. Non magna sit excepteur amet do eu sunt magna elit culpa veniam. Sit nostrud quis dolor ullamco mollit eu.\nEiusmod eu ipsum esse. Ea deserunt est ex quis cupidatat excepteur. Sunt in dolor ex voluptate ut non proident nisi velit incididunt dolor quis do. Enim cillum sint Lorem minim quis aliqua amet cupidatat velit cillum nostrud non.\nOccaecat velit nulla enim fugiat elit occaecat eu dolor. Dolor nisi aliqua nulla laboris do dolor Lorem do ipsum proident. Commodo laborum consequat tempor id quis. Deserunt anim commodo qui amet officia eu.\nConsequat sit nulla velit adipisicing dolore excepteur Lorem esse ea consectetur occaecat occaecat deserunt non. Enim cupidatat mollit elit excepteur eu ad non quis. Reprehenderit reprehenderit est aliqua in ea magna ipsum eu est officia quis ut. Laboris sint pariatur sint sunt dolore anim ex incididunt consectetur. Mollit sint duis do fugiat. Ex culpa pariatur anim velit excepteur laborum elit et adipisicing velit.\nAdipisicing cupidatat culpa do irure mollit et dolor aliqua laborum ea anim eiusmod. Sunt aute commodo exercitation velit mollit duis. Consequat consequat cillum dolor. Ad proident ad culpa duis veniam ad amet tempor ipsum dolore. Magna laboris quis amet eu ea ut aliquip. In irure tempor aliquip commodo ut est dolore commodo cupidatat in minim ut. Non ullamco fugiat enim irure eu velit ex aliquip dolor do tempor pariatur. Anim magna incididunt et exercitation et nostrud adipisicing eu elit ex ex adipisicing est incididunt.\nVeniam reprehenderit dolore anim ex do duis nisi Lorem. Voluptate quis quis in amet irure nisi ut ut magna velit cupidatat laboris id laboris id. Laborum eu anim ex ullamco. Non eiusmod quis magna eiusmod qui ea culpa voluptate proident velit. Cupidatat nulla enim consectetur aliqua minim. Ex anim et et est ea consectetur culpa eu.\nDolor pariatur ex excepteur elit ex ut ipsum. Mollit eu anim aute tempor laboris qui sit esse cupidatat sit laborum tempor reprehenderit. Duis duis velit duis mollit incididunt cillum amet. Enim nostrud deserunt aute ad. Ex mollit duis elit veniam irure proident laborum ut.\nNisi laboris officia ipsum ex anim proident. Irure do eu aute sit anim ut labore sit dolor occaecat minim cupidatat ad velit. Nostrud ea velit dolore eiusmod cillum aliqua minim esse eiusmod. Cillum reprehenderit et pariatur consectetur proident ea aliquip et ex reprehenderit aliqua.\nElit deserunt Lorem ad cupidatat consequat aute laborum labore. Aute eu sunt pariatur qui sit adipisicing est adipisicing ullamco quis incididunt. Dolor sit officia velit fugiat eu veniam culpa elit nisi ad. Anim nisi officia aliqua esse irure fugiat. Duis commodo veniam sunt amet cillum.",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/cgi/product_jqm2.pl",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "cgi",
+                    "product_jqm2.pl"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Verify max length",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is JSON\", function () {",
+                      "    pm.response.to.be.json;",
+                      "});",
+                      "",
+                      "pm.test(\"Response contains a product object\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.property(\"product\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v3.6/product/9990000000050",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v3.6",
+                    "product",
+                    "9990000000050"
+                  ]
+                },
+                "description": "**Validation test - Text field length and data integrity**\n\n**Purpose:** Verify that the API correctly handles long text values in `product_name` and `ingredients_text_en` fields without truncating the submitted data.\n\n**Input:**\n\n- Text length: 255 characters\n    \n- Text length: 1,000 characters\n    \n- Text length: 10,000 characters\n    \n\n**Actual:**\n\n- POST requests were accepted.\n    \n- Products were successfully created.\n    \n- Both `product_name` and `ingredients_text_en` values were preserved in the GET responses.\n    \n- All submitted text was returned without truncation at all three tested lengths.\n    \n- No unexpected text transformations were observed.\n    \n- No API errors or warnings were returned.\n    \n\n**Conclusion:** The API successfully stored and returned text values of up to 10,000 characters in both `product_name` and `ingredients_text_en` fields without truncation. No maximum field length was reached within the tested range."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Multiple countries handling",
+          "item": [
+            {
+              "name": "Set multiple countries",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is valid JSON\", function () {",
+                      "    pm.response.to.be.json;",
+                      "});",
+                      "",
+                      "pm.test(\"Product Saved\", function () {",
+                      "    const body = pm.response.json();",
+                      "",
+                      "    pm.expect(body.status).to.eql(1);",
+                      "    pm.expect(body.status_verbose).to.eql(\"fields saved\");",
+                      "});",
+                      "",
+                      "pm.test(\"Response time is below 3000 ms\", function () {",
+                      "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      ""
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "code",
+                      "value": "9990000000067",
+                      "type": "text"
+                    },
+                    {
+                      "key": "product_name",
+                      "value": "Test Product 011 Multiple countries",
+                      "type": "text"
+                    },
+                    {
+                      "key": "brands",
+                      "value": "OFF QA Test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "generic_name",
+                      "value": "Test food product",
+                      "type": "text"
+                    },
+                    {
+                      "key": "quantity",
+                      "value": "100 g",
+                      "type": "text"
+                    },
+                    {
+                      "key": "countries",
+                      "value": "Spain",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_name",
+                      "value": "OFF-API-QA",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_version",
+                      "value": "1.0",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_uuid",
+                      "value": "{{app_uuid}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "add_countries",
+                      "value": "France, Germany, Russia",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/cgi/product_jqm2.pl",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "cgi",
+                    "product_jqm2.pl"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Verify multiple countries",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is JSON\", function () {",
+                      "    pm.response.to.be.json;",
+                      "});",
+                      "",
+                      "pm.test(\"Response contains a product object\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.property(\"product\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v3.6/product/9990000000067",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v3.6",
+                    "product",
+                    "9990000000067"
+                  ]
+                },
+                "description": "**Validation test – Add multiple countries to an existing product**\n\n**Purpose:** Verify that multiple countries can be added to an existing product without overwriting previously saved country values.\n\n**Input:**\n\n- Existing product: `9990000000067`\n    \n- Form-data parameter: `add_countries`\n    \n- Value: `France, Germany, Russia`\n    \n\n**Actual:**\n\n- POST request returned 200 OK.\n    \n- GET response contained all four countries: France, Germany, Russia and Spain.\n    \n- Previously saved country Spain was preserved.\n    \n- No API errors or warnings were returned.\n    \n\n**Conclusion:** The `add_countries` parameter successfully adds multiple countries to an existing product while preserving previously saved values."
               },
               "response": []
             }
