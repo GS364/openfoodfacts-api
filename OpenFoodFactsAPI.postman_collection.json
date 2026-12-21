@@ -7,10 +7,439 @@
   },
   "item": [
     {
-      "name": "Functional",
+      "name": "Setup",
       "item": [
         {
-          "name": "Retrieve a product",
+          "name": "Cookie",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "string"
+                },
+                {
+                  "key": "username",
+                  "value": "{{username}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "User-Agent",
+                "value": "{{user_agent}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}",
+                  "type": "text",
+                  "uuid": "8bd5aa3e-c738-4121-8cfc-dc4387d33026"
+                },
+                {
+                  "key": "password",
+                  "value": "{{user_pass}}",
+                  "type": "text",
+                  "uuid": "3e688707-ec79-4bfb-8f9a-da885a2c1475"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/cgi/session.pl",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cgi",
+                "session.pl"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Product",
+      "item": [
+        {
+          "name": "Create and update product",
+          "item": [
+            {
+              "name": "Create a product",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is valid JSON\", function () {",
+                      "    pm.response.to.be.json;",
+                      "});",
+                      "",
+                      "pm.test(\"Product Saved\", function () {",
+                      "    const body = pm.response.json();",
+                      "",
+                      "    pm.expect(body.status).to.eql(1);",
+                      "    pm.expect(body.status_verbose).to.eql(\"fields saved\");",
+                      "});",
+                      "",
+                      "pm.test(\"Response time is below 3000 ms\", function () {",
+                      "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      ""
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "user_id",
+                      "value": "{{user_id}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{user_pass}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "code",
+                      "value": "{{barcode}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "product_name",
+                      "value": "Test Product 001",
+                      "type": "text"
+                    },
+                    {
+                      "key": "brands",
+                      "value": "OFF QA Test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "generic_name",
+                      "value": "Test food product",
+                      "type": "text"
+                    },
+                    {
+                      "key": "quantity",
+                      "value": "100 g",
+                      "type": "text"
+                    },
+                    {
+                      "key": "countries",
+                      "value": "Spain",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_name",
+                      "value": "OFF-API-QA",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_version",
+                      "value": "1.0",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_uuid",
+                      "value": "{{app_uuid}}",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/cgi/product_jqm2.pl",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "cgi",
+                    "product_jqm2.pl"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Verify created product",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is JSON\", function () {",
+                      "    pm.response.to.be.json;",
+                      "});",
+                      "",
+                      "pm.test(\"Response contains a product object\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.property(\"product\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v3.6/product/{{barcode}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v3.6",
+                    "product",
+                    "{{barcode}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Update created product",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is valid JSON\", function () {",
+                      "    pm.response.to.be.json;",
+                      "});",
+                      "",
+                      "pm.test(\"Product Saved\", function () {",
+                      "    const body = pm.response.json();",
+                      "",
+                      "    pm.expect(body.status).to.eql(1);",
+                      "    pm.expect(body.status_verbose).to.eql(\"fields saved\");",
+                      "});",
+                      "",
+                      "pm.test(\"Response time is below 3000 ms\", function () {",
+                      "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      ""
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "code",
+                      "value": "{{barcode}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "product_name",
+                      "value": "Hazelnut Chocolate Bar",
+                      "type": "text"
+                    },
+                    {
+                      "key": "brands",
+                      "value": "OFF QA Test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "generic_name",
+                      "value": "Test food product",
+                      "type": "text"
+                    },
+                    {
+                      "key": "quantity",
+                      "value": "45 g",
+                      "type": "text"
+                    },
+                    {
+                      "key": "countries",
+                      "value": "Spain",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_name",
+                      "value": "OFF-API-QA",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_version",
+                      "value": "1.0",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_uuid",
+                      "value": "{{app_uuid}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "ingredients_text_en",
+                      "value": "Milk chocolate 60%, roasted hazelnuts 20%, sugar, cocoa butter, skimmed milk powder, emulsifier: sunflower lecithin, natural vanilla flavouring.",
+                      "type": "text"
+                    },
+                    {
+                      "key": "categories",
+                      "value": "Snacks, Sweet snacks, Chocolate bars",
+                      "type": "text"
+                    },
+                    {
+                      "key": "allergens",
+                      "value": "en:milk, en:nuts",
+                      "type": "text"
+                    },
+                    {
+                      "key": "serving_size",
+                      "value": "45 g",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_energy-kcal",
+                      "value": "545",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_fat",
+                      "value": "34",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_saturated-fat",
+                      "value": "13",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_carbohydrates",
+                      "value": "48",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_sugars",
+                      "value": "42",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_proteins",
+                      "value": "9",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_salt",
+                      "value": "0.15",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/cgi/product_jqm2.pl",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "cgi",
+                    "product_jqm2.pl"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Verify update",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is JSON\", function () {",
+                      "    pm.response.to.be.json;",
+                      "});",
+                      "",
+                      "pm.test(\"Response contains a product object\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.property(\"product\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v3.6/product/{{barcode}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v3.6",
+                    "product",
+                    "{{barcode}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Existing product",
           "event": [
             {
               "listen": "test",
@@ -58,119 +487,33 @@
           "response": []
         },
         {
-          "name": "Create a product",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "",
-                  "pm.test(\"Response is valid JSON\", function () {",
-                  "    pm.response.to.be.json;",
-                  "});",
-                  "",
-                  "pm.test(\"Product Saved\", function () {",
-                  "    const body = pm.response.json();",
-                  "",
-                  "    pm.expect(body.status).to.eql(1);",
-                  "    pm.expect(body.status_verbose).to.eql(\"fields saved\");",
-                  "});",
-                  "",
-                  "pm.test(\"Response time is below 3000 ms\", function () {",
-                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
-                  "});",
-                  ""
-                ]
-              }
-            }
-          ],
+          "name": "Non-existent barcode",
           "request": {
-            "method": "POST",
+            "method": "GET",
             "header": [
               {
                 "key": "User-Agent",
-                "value": "{{user_agent}}"
+                "value": "{{user_agent}}",
+                "$type": "{\"type\":\"\",\"format\":\"\",\"required\":false,\"deprecated\":false,\"default\":\"\",\"enum\":[],\"pattern\":\"\",\"minLength\":\"\",\"maxLength\":\"\",\"minItems\":\"\",\"maxItems\":\"\",\"minimum\":\"\",\"maximum\":\"\",\"uniqueItems\":false}"
               }
             ],
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "user_id",
-                  "value": "{{user_id}}",
-                  "type": "text"
-                },
-                {
-                  "key": "password",
-                  "value": "{{user_pass}}",
-                  "type": "text"
-                },
-                {
-                  "key": "code",
-                  "value": "9990000000008",
-                  "type": "text"
-                },
-                {
-                  "key": "product_name",
-                  "value": "Test Product 001",
-                  "type": "text"
-                },
-                {
-                  "key": "brands",
-                  "value": "OFF QA Test",
-                  "type": "text"
-                },
-                {
-                  "key": "generic_name",
-                  "value": "Test food product",
-                  "type": "text"
-                },
-                {
-                  "key": "quantity",
-                  "value": "100 g",
-                  "type": "text"
-                },
-                {
-                  "key": "countries",
-                  "value": "Spain",
-                  "type": "text"
-                },
-                {
-                  "key": "app_name",
-                  "value": "OFF-API-QA",
-                  "type": "text"
-                },
-                {
-                  "key": "app_version",
-                  "value": "1.0",
-                  "type": "text"
-                },
-                {
-                  "key": "app_uuid",
-                  "value": "{{app_uuid}}",
-                  "type": "text"
-                }
-              ]
-            },
             "url": {
-              "raw": "{{base_url}}/cgi/product_jqm2.pl",
+              "raw": "{{base_url}}/api/v3.6/product/9990000000015",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
-                "cgi",
-                "product_jqm2.pl"
+                "api",
+                "v3.6",
+                "product",
+                "9990000000015"
               ]
             }
           },
           "response": []
         },
         {
-          "name": "Retrieve created product",
+          "name": "Invalid barcode",
           "event": [
             {
               "listen": "test",
@@ -198,11 +541,12 @@
             "header": [
               {
                 "key": "User-Agent",
-                "value": "{{user_agent}}"
+                "value": "{{user_agent}}",
+                "$type": "{\"type\":\"\",\"format\":\"\",\"required\":false,\"deprecated\":false,\"default\":\"\",\"enum\":[],\"pattern\":\"\",\"minLength\":\"\",\"maxLength\":\"\",\"minItems\":\"\",\"maxItems\":\"\",\"minimum\":\"\",\"maximum\":\"\",\"uniqueItems\":false}"
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v3.6/product/{{barcode}}",
+              "raw": "{{base_url}}/api/v3.6/product/123abc45",
               "host": [
                 "{{base_url}}"
               ],
@@ -210,171 +554,68 @@
                 "api",
                 "v3.6",
                 "product",
-                "{{barcode}}"
+                "123abc45"
               ]
-            }
+            },
+            "description": "**Barcode normalization - alphanumeric input**\n\n**Input:**\n\n- `12345abc`\n    \n- `abc12345`\n    \n- `123abc45`\n    \n- `123abc?!#45`\n    \n\n**Actual:**\n\n- First three inputs returned product `00012345`.\n    \n- The fourth input returned HTTP 404.\n    \n- Response contained `invalid_code` for `123abc` and `product_not_found` for normalized code `00000123`.\n    \n- Non-numeric characters appear to be removed during normalization, but the original input may still be rejected as invalid.\n    \n\n**Documentation:** Barcode normalization is supported, including leading-zero normalization. Handling of alphanumeric input is not explicitly guaranteed.\n\n**Status:** Further investigation required."
           },
           "response": []
         },
         {
-          "name": "Change created product",
+          "name": "No barcode",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"HTTP 200\", function () {",
-                  "    pm.response.to.have.status(200);",
+                  "pm.test(\"HTTP 404\", function () {",
+                  "    pm.response.to.have.status(404);",
                   "});",
                   "",
-                  "pm.test(\"Response is valid JSON\", function () {",
+                  "pm.test(\"Response is JSON\", function () {",
                   "    pm.response.to.be.json;",
                   "});",
                   "",
-                  "pm.test(\"Product Saved\", function () {",
-                  "    const body = pm.response.json();",
-                  "",
-                  "    pm.expect(body.status).to.eql(1);",
-                  "    pm.expect(body.status_verbose).to.eql(\"fields saved\");",
-                  "});",
-                  "",
-                  "pm.test(\"Response time is below 3000 ms\", function () {",
+                  "pm.test(\"Response time is acceptable\", function () {",
                   "    pm.expect(pm.response.responseTime).to.be.below(3000);",
-                  "});",
-                  ""
+                  "});"
                 ]
               }
             }
           ],
           "request": {
-            "method": "POST",
+            "method": "GET",
             "header": [
               {
                 "key": "User-Agent",
-                "value": "{{user_agent}}"
+                "value": "{{user_agent}}",
+                "$type": "{\"type\":\"\",\"format\":\"\",\"required\":false,\"deprecated\":false,\"default\":\"\",\"enum\":[],\"pattern\":\"\",\"minLength\":\"\",\"maxLength\":\"\",\"minItems\":\"\",\"maxItems\":\"\",\"minimum\":\"\",\"maximum\":\"\",\"uniqueItems\":false}"
               }
             ],
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "code",
-                  "value": "9990000000008",
-                  "type": "text"
-                },
-                {
-                  "key": "product_name",
-                  "value": "Hazelnut Chocolate Bar",
-                  "type": "text"
-                },
-                {
-                  "key": "brands",
-                  "value": "OFF QA Test",
-                  "type": "text"
-                },
-                {
-                  "key": "generic_name",
-                  "value": "Test food product",
-                  "type": "text"
-                },
-                {
-                  "key": "quantity",
-                  "value": "45 g",
-                  "type": "text"
-                },
-                {
-                  "key": "countries",
-                  "value": "Spain",
-                  "type": "text"
-                },
-                {
-                  "key": "app_name",
-                  "value": "OFF-API-QA",
-                  "type": "text"
-                },
-                {
-                  "key": "app_version",
-                  "value": "1.0",
-                  "type": "text"
-                },
-                {
-                  "key": "app_uuid",
-                  "value": "{{app_uuid}}",
-                  "type": "text"
-                },
-                {
-                  "key": "ingredients_text_en",
-                  "value": "Milk chocolate 60%, roasted hazelnuts 20%, sugar, cocoa butter, skimmed milk powder, emulsifier: sunflower lecithin, natural vanilla flavouring.",
-                  "type": "text"
-                },
-                {
-                  "key": "categories",
-                  "value": "Snacks, Sweet snacks, Chocolate bars",
-                  "type": "text"
-                },
-                {
-                  "key": "allergens",
-                  "value": "en:milk, en:nuts",
-                  "type": "text"
-                },
-                {
-                  "key": "serving_size",
-                  "value": "45 g",
-                  "type": "text"
-                },
-                {
-                  "key": "nutriment_energy-kcal",
-                  "value": "545",
-                  "type": "text"
-                },
-                {
-                  "key": "nutriment_fat",
-                  "value": "34",
-                  "type": "text"
-                },
-                {
-                  "key": "nutriment_saturated-fat",
-                  "value": "13",
-                  "type": "text"
-                },
-                {
-                  "key": "nutriment_carbohydrates",
-                  "value": "48",
-                  "type": "text"
-                },
-                {
-                  "key": "nutriment_sugars",
-                  "value": "42",
-                  "type": "text"
-                },
-                {
-                  "key": "nutriment_proteins",
-                  "value": "9",
-                  "type": "text"
-                },
-                {
-                  "key": "nutriment_salt",
-                  "value": "0.15",
-                  "type": "text"
-                }
-              ]
-            },
             "url": {
-              "raw": "{{base_url}}/cgi/product_jqm2.pl",
+              "raw": "{{base_url}}/api/v3.6/product/",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
-                "cgi",
-                "product_jqm2.pl"
+                "api",
+                "v3.6",
+                "product",
+                ""
               ]
-            }
+            },
+            "description": "**Barcode normalization - alphanumeric input**\n\n- Input: `12345abc`, `abc12345`, `123abc45`.\n    \n- Actual: all three requests return product `00012345`.\n    \n- Observation: non-numeric characters appear to be ignored during barcode processing.\n    \n- Documentation: automatic barcode normalization is supported, but alphanumeric character handling is not explicitly documented. Should be investigated."
           },
           "response": []
-        },
+        }
+      ]
+    },
+    {
+      "name": "Ingredients",
+      "item": [
         {
-          "name": "Initial Ingredients",
+          "name": "Set initial ingredients",
           "event": [
             {
               "listen": "test",
@@ -521,7 +762,7 @@
           "response": []
         },
         {
-          "name": "Ingredients",
+          "name": "Verify initial ingredients",
           "event": [
             {
               "listen": "test",
@@ -605,7 +846,7 @@
           "response": []
         },
         {
-          "name": "Change Ingredients",
+          "name": "Change ingredients",
           "event": [
             {
               "listen": "test",
@@ -751,7 +992,7 @@
           "response": []
         },
         {
-          "name": "Ingredients Aftercheck",
+          "name": "Verify change",
           "event": [
             {
               "listen": "test",
@@ -841,35 +1082,871 @@
             }
           },
           "response": []
-        },
+        }
+      ],
+      "description": "### Functional Tests\n\n**Purpose:** Verify the core product management functionality of the Open Food Facts API.\n\n**Scope:** 10 test cases covering:\n\n- Product retrieval (GET)\n    \n- Product creation (POST)\n    \n- Product updates and partial updates (POST according to legacy)\n    \n- Data persistence and consistency\n    \n- Authentication-related behavior\n    \n- Missing and invalid input handling\n    \n- Repeated requests and ingredient updates\n    \n\n**Validation:** Requests are validated using Postman scripts, checking HTTP status codes, response structure, operation status and persisted product data.\n\n**Environment:** Open Food Facts Staging API.\n\n**Test Type:** Manual API Testing"
+    },
+    {
+      "name": "Data validation",
+      "item": [
         {
-          "name": "Retrieve non-existent barcode",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "User-Agent",
-                "value": "{{user_agent}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/v3.6/product/9990000000015",
-              "host": [
-                "{{base_url}}"
+          "name": "Negative nutrition value",
+          "item": [
+            {
+              "name": "Negative nutrition",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is valid JSON\", function () {",
+                      "    pm.response.to.be.json;",
+                      "});",
+                      "",
+                      "pm.test(\"Product Saved\", function () {",
+                      "    const body = pm.response.json();",
+                      "",
+                      "    pm.expect(body.status).to.eql(1);",
+                      "    pm.expect(body.status_verbose).to.eql(\"fields saved\");",
+                      "});",
+                      "",
+                      "pm.test(\"Response time is below 3000 ms\", function () {",
+                      "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      ""
+                    ]
+                  }
+                }
               ],
-              "path": [
-                "api",
-                "v3.6",
-                "product",
-                "9990000000015"
-              ]
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "code",
+                      "value": "9990000000039",
+                      "type": "text"
+                    },
+                    {
+                      "key": "product_name",
+                      "value": "Test Product 003 Negative nutrition",
+                      "type": "text"
+                    },
+                    {
+                      "key": "brands",
+                      "value": "OFF QA Test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "generic_name",
+                      "value": "Test food product",
+                      "type": "text"
+                    },
+                    {
+                      "key": "quantity",
+                      "value": "100 g",
+                      "type": "text"
+                    },
+                    {
+                      "key": "countries",
+                      "value": "Spain",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_name",
+                      "value": "OFF-API-QA",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_version",
+                      "value": "1.0",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_uuid",
+                      "value": "{{app_uuid}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "ingredients_text_en",
+                      "value": "Wheat flour, sugar, palm oil, cocoa powder, hazelnuts, skimmed milk powder, salt",
+                      "type": "text"
+                    },
+                    {
+                      "key": "categories",
+                      "value": "Snacks, Sweet snacks, Sweet Biscuits",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_energy-kcal",
+                      "value": "480",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_fat",
+                      "value": "-22",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_saturated-fat",
+                      "value": "-8",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_carbohydrates",
+                      "value": "62",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_sugars",
+                      "value": "28",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_proteins",
+                      "value": "7",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_salt",
+                      "value": "0.8",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/cgi/product_jqm2.pl",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "cgi",
+                    "product_jqm2.pl"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Verify negative nutrition",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const body = pm.response.json();",
+                      "const product = body.product;",
+                      "",
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Product exists\", function () {",
+                      "    pm.expect(product).to.be.an(\"object\");",
+                      "});",
+                      "",
+                      "pm.test(\"Negative fat Saved\", function () {",
+                      "    pm.expect(product.nutrition.aggregated_set.nutrients.fat.value).to.eql(-22);",
+                      "});",
+                      "",
+                      "pm.test(\"Negative saturated fat Saved\", function () {",
+                      "    pm.expect(product.nutrition.aggregated_set.nutrients[\"saturated-fat\"].value).to.eql(-8);",
+                      "});",
+                      "",
+                      "const errors = product.data_quality_errors_tags || [];",
+                      "",
+                      "console.log(\"=== DATA QUALITY ERRORS ===\");",
+                      "",
+                      "errors.forEach(error => {",
+                      "    console.warn(\"⚠️ DATA QUALITY ERROR:\", error);",
+                      "});",
+                      "",
+                      "pm.test(\"Negative nutrition values are flagged\", function () {",
+                      "    pm.expect(errors).to.include(",
+                      "        \"en:nutrition-packaging-as-sold-100g-value-negative-fat\"",
+                      "    );",
+                      "",
+                      "    pm.expect(errors).to.include(",
+                      "        \"en:nutrition-packaging-as-sold-100g-value-negative-saturated-fat\"",
+                      "    );",
+                      "});",
+                      "",
+                      "console.log(\"All data quality errors:\", errors);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}",
+                    "$type": "{\"type\":\"\",\"format\":\"\",\"required\":false,\"deprecated\":false,\"default\":\"\",\"enum\":[],\"pattern\":\"\",\"minLength\":\"\",\"maxLength\":\"\",\"minItems\":\"\",\"maxItems\":\"\",\"minimum\":\"\",\"maximum\":\"\",\"uniqueItems\":false}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v3.6/product/9990000000039",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v3.6",
+                    "product",
+                    "9990000000039"
+                  ]
+                }
+              },
+              "response": []
             }
-          },
-          "response": []
+          ]
         },
         {
-          "name": "Create No Barcode",
+          "name": "Missing product name",
+          "item": [
+            {
+              "name": "No product name",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is valid JSON\", function () {",
+                      "    pm.response.to.be.json;",
+                      "});",
+                      "",
+                      "pm.test(\"Product Saved\", function () {",
+                      "    const body = pm.response.json();",
+                      "",
+                      "    pm.expect(body.status).to.eql(1);",
+                      "    pm.expect(body.status_verbose).to.eql(\"fields saved\");",
+                      "});",
+                      "",
+                      "pm.test(\"Response time is below 3000 ms\", function () {",
+                      "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      ""
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "code",
+                      "value": "9990000000046",
+                      "type": "text"
+                    },
+                    {
+                      "key": "product_name",
+                      "value": "",
+                      "type": "text"
+                    },
+                    {
+                      "key": "brands",
+                      "value": "OFF QA Test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "generic_name",
+                      "value": "Test food product",
+                      "type": "text"
+                    },
+                    {
+                      "key": "quantity",
+                      "value": "100 g",
+                      "type": "text"
+                    },
+                    {
+                      "key": "countries",
+                      "value": "Spain",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_name",
+                      "value": "OFF-API-QA",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_version",
+                      "value": "1.0",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_uuid",
+                      "value": "{{app_uuid}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "ingredients_text_en",
+                      "value": "Wheat flour, sugar, palm oil, cocoa powder, hazelnuts, skimmed milk powder, salt",
+                      "type": "text"
+                    },
+                    {
+                      "key": "categories",
+                      "value": "Snacks, Sweet snacks, Sweet Biscuits",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_energy-kcal",
+                      "value": "480",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_fat",
+                      "value": "22",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_saturated-fat",
+                      "value": "8",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_carbohydrates",
+                      "value": "62",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_sugars",
+                      "value": "28",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_proteins",
+                      "value": "7",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_salt",
+                      "value": "0.8",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/cgi/product_jqm2.pl",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "cgi",
+                    "product_jqm2.pl"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Verify no product name",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const body = pm.response.json();",
+                      "const product = body.product;",
+                      "",
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Product exists\", function () {",
+                      "    pm.expect(product).to.be.an(\"object\");",
+                      "});",
+                      "",
+                      "pm.test(\"Product Barcode matches\", function () {",
+                      "    pm.expect(product.code).to.eql(\"9990000000046\");",
+                      "});",
+                      "",
+                      "pm.test(\"Product name is empty\", function () {",
+                      "    pm.expect(product.product_name).to.eql(\"\");",
+                      "});",
+                      "",
+                      "pm.test(\"Missing product name is flagged\", function () {",
+                      "    pm.expect(product.data_quality_completeness_tags).to.include(",
+                      "        \"en:product-name-to-be-completed\"",
+                      "    );",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}",
+                    "$type": "{\"type\":\"\",\"format\":\"\",\"required\":false,\"deprecated\":false,\"default\":\"\",\"enum\":[],\"pattern\":\"\",\"minLength\":\"\",\"maxLength\":\"\",\"minItems\":\"\",\"maxItems\":\"\",\"minimum\":\"\",\"maximum\":\"\",\"uniqueItems\":false}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v3.6/product/9990000000046",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v3.6",
+                    "product",
+                    "9990000000046"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Imaginary category",
+          "item": [
+            {
+              "name": "Imaginary category",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is valid JSON\", function () {",
+                      "    pm.response.to.be.json;",
+                      "});",
+                      "",
+                      "pm.test(\"Product Saved\", function () {",
+                      "    const body = pm.response.json();",
+                      "",
+                      "    pm.expect(body.status).to.eql(1);",
+                      "    pm.expect(body.status_verbose).to.eql(\"fields saved\");",
+                      "});",
+                      "",
+                      "pm.test(\"Response time is below 3000 ms\", function () {",
+                      "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      ""
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "code",
+                      "value": "9990000000060",
+                      "type": "text"
+                    },
+                    {
+                      "key": "product_name",
+                      "value": "Test Product 006 Imaginary Category",
+                      "type": "text"
+                    },
+                    {
+                      "key": "brands",
+                      "value": "OFF QA Test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "generic_name",
+                      "value": "Test food product",
+                      "type": "text"
+                    },
+                    {
+                      "key": "quantity",
+                      "value": "100 g",
+                      "type": "text"
+                    },
+                    {
+                      "key": "countries",
+                      "value": "Spain",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_name",
+                      "value": "OFF-API-QA",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_version",
+                      "value": "1.0",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_uuid",
+                      "value": "{{app_uuid}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "ingredients_text_en",
+                      "value": "Wheat flour, sugar, palm oil, cocoa powder, hazelnuts, skimmed milk powder, salt",
+                      "type": "text"
+                    },
+                    {
+                      "key": "categories",
+                      "value": "Imaginary Category",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_energy-kcal",
+                      "value": "480",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_fat",
+                      "value": "22",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_saturated-fat",
+                      "value": "8",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_carbohydrates",
+                      "value": "sixty",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_sugars",
+                      "value": "28",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_proteins",
+                      "value": "7",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_salt",
+                      "value": "0.8",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/cgi/product_jqm2.pl",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "cgi",
+                    "product_jqm2.pl"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Verify imaginary category",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const body = pm.response.json();",
+                      "const product = body.product;",
+                      "",
+                      "pm.test(\"HTTP 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Product exists\", function () {",
+                      "    pm.expect(product).to.be.an(\"object\");",
+                      "});",
+                      "",
+                      "pm.test(\"Product barcode matches\", function () {",
+                      "    pm.expect(product.code).to.eql(\"9990000000060\");",
+                      "});",
+                      "",
+                      "pm.test(\"Unknown category tag is preserved\", function () {",
+                      "    pm.expect(product.categories_tags).to.include(",
+                      "        \"en:Imaginary Category\"",
+                      "    );",
+                      "});",
+                      "",
+                      "pm.test(\"No category properties were generated\", function () {",
+                      "    pm.expect(product.categories_properties).to.eql({});",
+                      "});",
+                      "",
+                      "pm.test(\"No API errors returned\", function () {",
+                      "    pm.expect(body.errors).to.be.an(\"array\").that.is.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}",
+                    "$type": "{\"type\":\"\",\"format\":\"\",\"required\":false,\"deprecated\":false,\"default\":\"\",\"enum\":[],\"pattern\":\"\",\"minLength\":\"\",\"maxLength\":\"\",\"minItems\":\"\",\"maxItems\":\"\",\"minimum\":\"\",\"maximum\":\"\",\"uniqueItems\":false}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v3.6/product/9990000000060",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v3.6",
+                    "product",
+                    "9990000000060"
+                  ]
+                },
+                "description": "**Negative Test - Unknown category value**\n\n**Purpose:** Verify how the API handles a category value that does not correspond to a known taxonomy entry.\n\n**Input:**\n\ncategories = Imaginary Category\n\n**Expected:**\n\n- API handles the unknown category without crashing.\n    \n- Product creation succeeds or returns an appropriate validation response.\n    \n- Unknown category is not incorrectly mapped to an existing taxonomy entry.\n    \n\n**Actual:**\n\n- POST returned HTTP 200.\n    \n- Product was successfully created.\n    \n- `categories_tags` contained `en:Imaginary Category`.\n    \n- `categories_properties` was empty.\n    \n- No API errors or warnings were returned.\n    \n\n**Conclusion:** The API accepted and retained the unknown category as a generated tag instead of rejecting the request."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "String instead of number",
+          "item": [
+            {
+              "name": "String instead of number",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is valid JSON\", function () {",
+                      "    pm.response.to.be.json;",
+                      "});",
+                      "",
+                      "pm.test(\"Product Saved\", function () {",
+                      "    const body = pm.response.json();",
+                      "",
+                      "    pm.expect(body.status).to.eql(1);",
+                      "    pm.expect(body.status_verbose).to.eql(\"fields saved\");",
+                      "});",
+                      "",
+                      "pm.test(\"Response time is below 3000 ms\", function () {",
+                      "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      ""
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "code",
+                      "value": "9990000000053",
+                      "type": "text"
+                    },
+                    {
+                      "key": "product_name",
+                      "value": "Test Product 005 String instead of number",
+                      "type": "text"
+                    },
+                    {
+                      "key": "brands",
+                      "value": "OFF QA Test",
+                      "type": "text"
+                    },
+                    {
+                      "key": "generic_name",
+                      "value": "Test food product",
+                      "type": "text"
+                    },
+                    {
+                      "key": "quantity",
+                      "value": "100 g",
+                      "type": "text"
+                    },
+                    {
+                      "key": "countries",
+                      "value": "Spain",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_name",
+                      "value": "OFF-API-QA",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_version",
+                      "value": "1.0",
+                      "type": "text"
+                    },
+                    {
+                      "key": "app_uuid",
+                      "value": "{{app_uuid}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "ingredients_text_en",
+                      "value": "Wheat flour, sugar, palm oil, cocoa powder, hazelnuts, skimmed milk powder, salt",
+                      "type": "text"
+                    },
+                    {
+                      "key": "categories",
+                      "value": "Snacks, Sweet snacks, Sweet Biscuits",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_energy-kcal",
+                      "value": "480",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_fat",
+                      "value": "22",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_saturated-fat",
+                      "value": "8",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_carbohydrates",
+                      "value": "sixty",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_sugars",
+                      "value": "28",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_proteins",
+                      "value": "7",
+                      "type": "text"
+                    },
+                    {
+                      "key": "nutriment_salt",
+                      "value": "0.8",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/cgi/product_jqm2.pl",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "cgi",
+                    "product_jqm2.pl"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Verify string instead of number",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is JSON\", function () {",
+                      "    pm.response.to.be.json;",
+                      "});",
+                      "",
+                      "pm.test(\"Response contains a product object\", function () {",
+                      "    const body = pm.response.json();",
+                      "    pm.expect(body).to.have.property(\"product\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "User-Agent",
+                    "value": "{{user_agent}}",
+                    "$type": "{\"type\":\"\",\"format\":\"\",\"required\":false,\"deprecated\":false,\"default\":\"\",\"enum\":[],\"pattern\":\"\",\"minLength\":\"\",\"maxLength\":\"\",\"minItems\":\"\",\"maxItems\":\"\",\"minimum\":\"\",\"maximum\":\"\",\"uniqueItems\":false}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v3.6/product/9990000000053",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v3.6",
+                    "product",
+                    "9990000000053"
+                  ]
+                },
+                "description": "**Negative Test - Non-numeric value in nutritional field**\n\n**Input:** `nutriment_carbohydrates = sixty`\n\n**Expected:** API should handle the invalid nutritional value without silently storing it as a valid numeric value.\n\n**Actual:**\n\n- POST accepted the request.\n    \n- Product was created successfully.\n    \n- Invalid value `sixty` was not preserved.\n    \n- GET returned `carbohydrates.value = 0`.\n    \n- Data quality errors related to nutritional inconsistencies were generated."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Create no barcode",
           "event": [
             {
               "listen": "test",
@@ -969,547 +2046,55 @@
           },
           "response": []
         }
-      ],
-      "description": "### Functional Tests\n\n**Purpose:** Verify the core product management functionality of the Open Food Facts API.\n\n**Scope:** 10 test cases covering:\n\n- Product retrieval (GET)\n    \n- Product creation (POST)\n    \n- Product updates and partial updates (POST according to legacy)\n    \n- Data persistence and consistency\n    \n- Authentication-related behavior\n    \n- Missing and invalid input handling\n    \n- Repeated requests and ingredient updates\n    \n\n**Validation:** Requests are validated using Postman scripts, checking HTTP status codes, response structure, operation status and persisted product data.\n\n**Environment:** Open Food Facts Staging API.\n\n**Test Type:** Manual API Testing"
-    },
-    {
-      "name": "Negative",
-      "item": [
-        {
-          "name": "Incorrect Barcode",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "",
-                  "pm.test(\"Response is JSON\", function () {",
-                  "    pm.response.to.be.json;",
-                  "});",
-                  "",
-                  "pm.test(\"Response contains a product object\", function () {",
-                  "    const body = pm.response.json();",
-                  "    pm.expect(body).to.have.property(\"product\");",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "User-Agent",
-                "value": "{{user_agent}}",
-                "$type": "{\"type\":\"\",\"format\":\"\",\"required\":false,\"deprecated\":false,\"default\":\"\",\"enum\":[],\"pattern\":\"\",\"minLength\":\"\",\"maxLength\":\"\",\"minItems\":\"\",\"maxItems\":\"\",\"minimum\":\"\",\"maximum\":\"\",\"uniqueItems\":false}"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/v3.6/product/123abc45",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v3.6",
-                "product",
-                "123abc45"
-              ]
-            },
-            "description": "**Barcode normalization - alphanumeric input**\n\n- Input: `12345abc`, `abc12345`, `123abc45`.\n    \n- Actual: all three requests return product `00012345`.\n    \n- Observation: non-numeric characters appear to be ignored during barcode processing.\n    \n- Documentation: automatic barcode normalization is supported, but alphanumeric character handling is not explicitly documented. Should be investigated."
-          },
-          "response": []
-        },
-        {
-          "name": "No Barcode",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 404\", function () {",
-                  "    pm.response.to.have.status(404);",
-                  "});",
-                  "",
-                  "pm.test(\"Response is JSON\", function () {",
-                  "    pm.response.to.be.json;",
-                  "});",
-                  "",
-                  "pm.test(\"Response time is acceptable\", function () {",
-                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "User-Agent",
-                "value": "{{user_agent}}",
-                "$type": "{\"type\":\"\",\"format\":\"\",\"required\":false,\"deprecated\":false,\"default\":\"\",\"enum\":[],\"pattern\":\"\",\"minLength\":\"\",\"maxLength\":\"\",\"minItems\":\"\",\"maxItems\":\"\",\"minimum\":\"\",\"maximum\":\"\",\"uniqueItems\":false}"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/v3.6/product/",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v3.6",
-                "product",
-                ""
-              ]
-            },
-            "description": "**Barcode normalization - alphanumeric input**\n\n- Input: `12345abc`, `abc12345`, `123abc45`.\n    \n- Actual: all three requests return product `00012345`.\n    \n- Observation: non-numeric characters appear to be ignored during barcode processing.\n    \n- Documentation: automatic barcode normalization is supported, but alphanumeric character handling is not explicitly documented. Should be investigated."
-          },
-          "response": []
-        },
-        {
-          "name": "Negative nutrition",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "",
-                  "pm.test(\"Response is valid JSON\", function () {",
-                  "    pm.response.to.be.json;",
-                  "});",
-                  "",
-                  "pm.test(\"Product Saved\", function () {",
-                  "    const body = pm.response.json();",
-                  "",
-                  "    pm.expect(body.status).to.eql(1);",
-                  "    pm.expect(body.status_verbose).to.eql(\"fields saved\");",
-                  "});",
-                  "",
-                  "pm.test(\"Response time is below 3000 ms\", function () {",
-                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
-                  "});",
-                  ""
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "User-Agent",
-                "value": "{{user_agent}}"
-              }
-            ],
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "code",
-                  "value": "9990000000039",
-                  "type": "text"
-                },
-                {
-                  "key": "product_name",
-                  "value": "Test Product 003 Negative nutrition",
-                  "type": "text"
-                },
-                {
-                  "key": "brands",
-                  "value": "OFF QA Test",
-                  "type": "text"
-                },
-                {
-                  "key": "generic_name",
-                  "value": "Test food product",
-                  "type": "text"
-                },
-                {
-                  "key": "quantity",
-                  "value": "100 g",
-                  "type": "text"
-                },
-                {
-                  "key": "countries",
-                  "value": "Spain",
-                  "type": "text"
-                },
-                {
-                  "key": "app_name",
-                  "value": "OFF-API-QA",
-                  "type": "text"
-                },
-                {
-                  "key": "app_version",
-                  "value": "1.0",
-                  "type": "text"
-                },
-                {
-                  "key": "app_uuid",
-                  "value": "{{app_uuid}}",
-                  "type": "text"
-                },
-                {
-                  "key": "ingredients_text_en",
-                  "value": "Wheat flour, sugar, palm oil, cocoa powder, hazelnuts, skimmed milk powder, salt",
-                  "type": "text"
-                },
-                {
-                  "key": "categories",
-                  "value": "Snacks, Sweet snacks, Sweet Biscuits",
-                  "type": "text"
-                },
-                {
-                  "key": "nutriment_energy-kcal",
-                  "value": "480",
-                  "type": "text"
-                },
-                {
-                  "key": "nutriment_fat",
-                  "value": "-22",
-                  "type": "text"
-                },
-                {
-                  "key": "nutriment_saturated-fat",
-                  "value": "-8",
-                  "type": "text"
-                },
-                {
-                  "key": "nutriment_carbohydrates",
-                  "value": "62",
-                  "type": "text"
-                },
-                {
-                  "key": "nutriment_sugars",
-                  "value": "28",
-                  "type": "text"
-                },
-                {
-                  "key": "nutriment_proteins",
-                  "value": "7",
-                  "type": "text"
-                },
-                {
-                  "key": "nutriment_salt",
-                  "value": "0.8",
-                  "type": "text"
-                }
-              ]
-            },
-            "url": {
-              "raw": "{{base_url}}/cgi/product_jqm2.pl",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "cgi",
-                "product_jqm2.pl"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Retrieve Negative Nutrition",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const body = pm.response.json();",
-                  "const product = body.product;",
-                  "",
-                  "pm.test(\"HTTP 200\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "",
-                  "pm.test(\"Product exists\", function () {",
-                  "    pm.expect(product).to.be.an(\"object\");",
-                  "});",
-                  "",
-                  "pm.test(\"Negative fat Saved\", function () {",
-                  "    pm.expect(product.nutrition.aggregated_set.nutrients.fat.value).to.eql(-22);",
-                  "});",
-                  "",
-                  "pm.test(\"Negative saturated fat Saved\", function () {",
-                  "    pm.expect(product.nutrition.aggregated_set.nutrients[\"saturated-fat\"].value).to.eql(-8);",
-                  "});",
-                  "",
-                  "const errors = product.data_quality_errors_tags || [];",
-                  "",
-                  "console.log(\"=== DATA QUALITY ERRORS ===\");",
-                  "",
-                  "errors.forEach(error => {",
-                  "    console.warn(\"⚠️ DATA QUALITY ERROR:\", error);",
-                  "});",
-                  "",
-                  "pm.test(\"Negative nutrition values are flagged\", function () {",
-                  "    pm.expect(errors).to.include(",
-                  "        \"en:nutrition-packaging-as-sold-100g-value-negative-fat\"",
-                  "    );",
-                  "",
-                  "    pm.expect(errors).to.include(",
-                  "        \"en:nutrition-packaging-as-sold-100g-value-negative-saturated-fat\"",
-                  "    );",
-                  "});",
-                  "",
-                  "console.log(\"All data quality errors:\", errors);"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "User-Agent",
-                "value": "{{user_agent}}",
-                "$type": "{\"type\":\"\",\"format\":\"\",\"required\":false,\"deprecated\":false,\"default\":\"\",\"enum\":[],\"pattern\":\"\",\"minLength\":\"\",\"maxLength\":\"\",\"minItems\":\"\",\"maxItems\":\"\",\"minimum\":\"\",\"maximum\":\"\",\"uniqueItems\":false}"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/v3.6/product/9990000000039",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v3.6",
-                "product",
-                "9990000000039"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "No product name",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "",
-                  "pm.test(\"Response is valid JSON\", function () {",
-                  "    pm.response.to.be.json;",
-                  "});",
-                  "",
-                  "pm.test(\"Product Saved\", function () {",
-                  "    const body = pm.response.json();",
-                  "",
-                  "    pm.expect(body.status).to.eql(1);",
-                  "    pm.expect(body.status_verbose).to.eql(\"fields saved\");",
-                  "});",
-                  "",
-                  "pm.test(\"Response time is below 3000 ms\", function () {",
-                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
-                  "});",
-                  ""
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "User-Agent",
-                "value": "{{user_agent}}"
-              }
-            ],
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "code",
-                  "value": "9990000000039",
-                  "type": "text"
-                },
-                {
-                  "key": "product_name",
-                  "value": "Test Product 003 Negative nutrition",
-                  "type": "text"
-                },
-                {
-                  "key": "brands",
-                  "value": "OFF QA Test",
-                  "type": "text"
-                },
-                {
-                  "key": "generic_name",
-                  "value": "Test food product",
-                  "type": "text"
-                },
-                {
-                  "key": "quantity",
-                  "value": "100 g",
-                  "type": "text"
-                },
-                {
-                  "key": "countries",
-                  "value": "Spain",
-                  "type": "text"
-                },
-                {
-                  "key": "app_name",
-                  "value": "OFF-API-QA",
-                  "type": "text"
-                },
-                {
-                  "key": "app_version",
-                  "value": "1.0",
-                  "type": "text"
-                },
-                {
-                  "key": "app_uuid",
-                  "value": "{{app_uuid}}",
-                  "type": "text"
-                },
-                {
-                  "key": "ingredients_text_en",
-                  "value": "Wheat flour, sugar, palm oil, cocoa powder, hazelnuts, skimmed milk powder, salt",
-                  "type": "text"
-                },
-                {
-                  "key": "categories",
-                  "value": "Snacks, Sweet snacks, Sweet Biscuits",
-                  "type": "text"
-                },
-                {
-                  "key": "nutriment_energy-kcal",
-                  "value": "480",
-                  "type": "text"
-                },
-                {
-                  "key": "nutriment_fat",
-                  "value": "-22",
-                  "type": "text"
-                },
-                {
-                  "key": "nutriment_saturated-fat",
-                  "value": "-8",
-                  "type": "text"
-                },
-                {
-                  "key": "nutriment_carbohydrates",
-                  "value": "62",
-                  "type": "text"
-                },
-                {
-                  "key": "nutriment_sugars",
-                  "value": "28",
-                  "type": "text"
-                },
-                {
-                  "key": "nutriment_proteins",
-                  "value": "7",
-                  "type": "text"
-                },
-                {
-                  "key": "nutriment_salt",
-                  "value": "0.8",
-                  "type": "text"
-                }
-              ]
-            },
-            "url": {
-              "raw": "{{base_url}}/cgi/product_jqm2.pl",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "cgi",
-                "product_jqm2.pl"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Retrieve No product name",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const body = pm.response.json();",
-                  "const product = body.product;",
-                  "",
-                  "pm.test(\"HTTP 200\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "",
-                  "pm.test(\"Product exists\", function () {",
-                  "    pm.expect(product).to.be.an(\"object\");",
-                  "});",
-                  "",
-                  "pm.test(\"Product Barcode matches\", function () {",
-                  "    pm.expect(product.code).to.eql(\"9990000000046\");",
-                  "});",
-                  "",
-                  "pm.test(\"Product name is empty\", function () {",
-                  "    pm.expect(product.product_name).to.eql(\"\");",
-                  "});",
-                  "",
-                  "pm.test(\"Missing product name is flagged\", function () {",
-                  "    pm.expect(product.data_quality_completeness_tags).to.include(",
-                  "        \"en:product-name-to-be-completed\"",
-                  "    );",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "User-Agent",
-                "value": "{{user_agent}}",
-                "$type": "{\"type\":\"\",\"format\":\"\",\"required\":false,\"deprecated\":false,\"default\":\"\",\"enum\":[],\"pattern\":\"\",\"minLength\":\"\",\"maxLength\":\"\",\"minItems\":\"\",\"maxItems\":\"\",\"minimum\":\"\",\"maximum\":\"\",\"uniqueItems\":false}"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/v3.6/product/9990000000046",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v3.6",
-                "product",
-                "9990000000046"
-              ]
-            }
-          },
-          "response": []
-        }
-      ],
-      "description": "### Negative Tests\n\n**Purpose:** ~~Verify the core product management functionality of the Open Food Facts API.~~\n\n**Scope:** ~~10~~ test cases covering:\n\n- ~~Product retrieval (GET)~~\n    \n- ~~Product creation (POST)~~\n    \n- ~~Product updates and partial updates (POST according to legacy)~~\n    \n- ~~Data persistence and consistency~~\n    \n- ~~Authentication-related behavior~~\n    \n- ~~Missing and invalid input handling~~\n    \n- ~~Repeated requests and ingredient updates~~\n    \n\n**Validation:** Requests are validated using Postman scripts, checking HTTP status codes, response structure, operation status and persisted product data.\n\n**Environment:** Open Food Facts Staging API.\n\n**Test Type:** Manual API Testing"
-    },
-    {
-      "name": "Validation",
-      "item": []
+      ]
     },
     {
       "name": "Auth",
       "item": [
+        {
+          "name": "User profile",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{username}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "User-Agent",
+                "value": "{{user_agent}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cgi/user.pl?type=edit",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cgi",
+                "user.pl"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "edit"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
         {
           "name": "No Cookie session",
           "event": [
@@ -1842,111 +2427,6 @@
         }
       ],
       "description": "### Authentication Tests\n\n**Purpose:** Verify how the Open Food Facts API handles authenticated and unauthenticated requests.\n\n**Scope:** 4 test cases covering:\n\n- POST requests without a session cookie\n    \n- POST requests with an invalid session cookie\n    \n- GET requests without personal session authentication\n    \n- GET requests without staging Basic Auth\n    \n\n**Validation:** Requests are validated using Postman scripts, checking HTTP status codes, API response status, authentication error messages and successful access to public product data.\n\n**Environment:** Open Food Facts Staging API.\n\n**Test Type:** Manual API Testing"
-    },
-    {
-      "name": "Error handling",
-      "item": []
-    },
-    {
-      "name": "Cookie",
-      "request": {
-        "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "password",
-              "value": "{{password}}",
-              "type": "string"
-            },
-            {
-              "key": "username",
-              "value": "{{username}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "POST",
-        "header": [
-          {
-            "key": "User-Agent",
-            "value": "{{user_agent}}",
-            "type": "text"
-          }
-        ],
-        "body": {
-          "mode": "urlencoded",
-          "urlencoded": [
-            {
-              "key": "user_id",
-              "value": "{{user_id}}",
-              "type": "text",
-              "uuid": "8bd5aa3e-c738-4121-8cfc-dc4387d33026"
-            },
-            {
-              "key": "password",
-              "value": "{{user_pass}}",
-              "type": "text",
-              "uuid": "3e688707-ec79-4bfb-8f9a-da885a2c1475"
-            }
-          ]
-        },
-        "url": {
-          "raw": "{{base_url}}/cgi/session.pl",
-          "host": [
-            "{{base_url}}"
-          ],
-          "path": [
-            "cgi",
-            "session.pl"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "User Profile",
-      "request": {
-        "auth": {
-          "type": "basic",
-          "basic": [
-            {
-              "key": "password",
-              "value": "{{password}}",
-              "type": "string"
-            },
-            {
-              "key": "username",
-              "value": "{{username}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [
-          {
-            "key": "User-Agent",
-            "value": "{{user_agent}}",
-            "type": "text"
-          }
-        ],
-        "url": {
-          "raw": "{{base_url}}/cgi/user.pl?type=edit",
-          "host": [
-            "{{base_url}}"
-          ],
-          "path": [
-            "cgi",
-            "user.pl"
-          ],
-          "query": [
-            {
-              "key": "type",
-              "value": "edit"
-            }
-          ]
-        }
-      },
-      "response": []
     }
   ],
   "auth": {
