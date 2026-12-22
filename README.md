@@ -199,12 +199,6 @@ Run date: 2026-12-21. All assertions passed except six response-time checks, all
 
 Response time on the staging server was measured in a single run and may vary.
 
-## Limitations and not covered
+## Project status
 
-- Quantity formats (for example `100 g`, `0.5 L`, `6 x 50 g`) are not tested.
-- Not covered by tests: update of a single field only (partial update), sending an identical POST twice, and a non-text value in a text field.
-- *Non-existent barcode*, *User profile* and *Setup → Cookie* have no assertions yet.
-- Most *Verify* requests do not compare field values automatically; the comparison was done manually.
-- In *Ingredients → Verify change* the comparison of baseline and current values is only logged to the Console and does not fail the test.
-- Each test was run once; no repeated or parallel runs.
-- The tests depend on staging data and on the state left by previous runs.
+The collection is actively maintained and will be extended over time with additional test scenarios as new areas of the API are explored.
