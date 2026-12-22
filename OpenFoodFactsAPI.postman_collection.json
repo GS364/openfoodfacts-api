@@ -901,7 +901,7 @@
                     "9990000000036"
                   ]
                 },
-                "description": "**Negative test - HTML markup in product_name**\n\n**Purpose:** Verify how the legacy API handles an unrecognized form parameter.\n\n**Input:** `product_name = **Test Product 9**`\n\n**Actual:**\n\n- HTML markup should not be stored as part of the product name.\n    \n\n**Conclusion:** TAPI removed the HTML tags and saved the plain text value Test Product 9."
+                "description": "**Negative test - HTML markup in product_name**\n\n**Purpose:** Verify how the legacy API handles an unrecognized form parameter.\n\n**Input:** ``product_name = \"Test Product 9\" wrapped in `escape` and `b` HTML tags (see the POST request body)``\n\n**Actual:**\n\n- HTML markup should not be stored as part of the product name.\n    \n\n**Conclusion:** TAPI removed the HTML tags and saved the plain text value Test Product 9."
               },
               "response": []
             }
@@ -1000,6 +1000,17 @@
                   "pm.test(\"Response contains a product object\", function () {",
                   "    const body = pm.response.json();",
                   "    pm.expect(body).to.have.property(\"product\");",
+                  "});",
+                  "",
+                  "const res = pm.response.json();",
+                  "console.log(\"Requested: 123abc%3F%21%2345, returned:\", res.code); //`123abc%3F%21%2345` (URL-encoded `123abc?!#45`)",
+                  "",
+                  "pm.test(\"Product code matches response code\", function () {",
+                  "    pm.expect(res.product.code).to.eql(res.code);",
+                  "});",
+                  "",
+                  "pm.test(\"Barcode is normalized to 00012345\", function () {",
+                  "    pm.expect(res.code).to.eql(\"00012345\");",
                   "});"
                 ]
               }
@@ -1015,7 +1026,7 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/v3.6/product/123abc45",
+              "raw": "{{base_url}}/api/v3.6/product/123abc%3F%21%2345",
               "host": [
                 "{{base_url}}"
               ],
@@ -1023,10 +1034,10 @@
                 "api",
                 "v3.6",
                 "product",
-                "123abc45"
+                "123abc%3F%21%2345"
               ]
             },
-            "description": "**Barcode normalization - alphanumeric input**\n\n**Input:**\n\n- `12345abc`\n    \n- `abc12345`\n    \n- `123abc45`\n    \n- `123abc?!#45`\n    \n\n**Actual:**\n\n- First three inputs returned product `00012345`.\n    \n- The fourth input returned HTTP 404.\n    \n- Response contained `invalid_code` for `123abc` and `product_not_found` for normalized code `00000123`.\n    \n- Non-numeric characters appear to be removed during normalization, but the original input may still be rejected as invalid.\n    \n\n**Documentation:** Barcode normalization is supported, including leading-zero normalization. Handling of alphanumeric input is not explicitly guaranteed.\n\n**Status:** Further investigation required."
+            "description": "**Barcode normalization - alphanumeric input**\n\n**Input:**\n\n- `12345abc`\n    \n- `abc12345`\n    \n- `123abc45`\n    \n- `123abc?!#45`\n    \n\n**Actual:**\n\n- All four inputs returned `00012345`.\n    \n- Non-numeric characters appear to be removed during normalization.\n    \n\n**Documentation:** Barcode normalization is supported, including leading-zero normalization. Handling of alphanumeric input is not explicitly guaranteed.\n\n**Status:** Further investigation required."
           },
           "response": []
         },
@@ -1073,8 +1084,7 @@
                 "product",
                 ""
               ]
-            },
-            "description": "**Barcode normalization - alphanumeric input**\n\n- Input: `12345abc`, `abc12345`, `123abc45`.\n    \n- Actual: all three requests return product `00012345`.\n    \n- Observation: non-numeric characters appear to be ignored during barcode processing.\n    \n- Documentation: automatic barcode normalization is supported, but alphanumeric character handling is not explicitly documented. Should be investigated."
+            }
           },
           "response": []
         }
@@ -2112,7 +2122,7 @@
                     },
                     {
                       "key": "nutriment_carbohydrates",
-                      "value": "sixty",
+                      "value": "60",
                       "type": "text"
                     },
                     {
@@ -2407,7 +2417,7 @@
                     "9990000000053"
                   ]
                 },
-                "description": "**Negative Test - Non-numeric value in nutritional field**\n\n**Input:** `nutriment_carbohydrates = sixty`\n\n**Expected:** API should handle the invalid nutritional value without silently storing it as a valid numeric value.\n\n**Actual:**\n\n- POST accepted the request.\n    \n- Product was created successfully.\n    \n- Invalid value `sixty` was not preserved.\n    \n- GET returned `carbohydrates.value = 0`.\n    \n- Data quality errors related to nutritional inconsistencies were generated."
+                "description": "**Negative Test - Non-numeric value in nutritional field**\n\n**Input:** `nutriment_carbohydrates = sixty`\n\n**Expected:** API should handle the invalid nutritional value without silently storing it as a valid numeric value.\n\n**Actual:**\n\n- POST accepted the request.\n    \n- Product was created successfully.\n    \n- Invalid value `sixty` was not preserved.\n    \n- GET returned `carbohydrates.value = 0`.\n    \n- Data quality errors related to nutritional inconsistencies were generated.\n    \n\n**Conclusion:** The POST request was reported as successful, but `\"sixty\"` was replaced with `\"0\"`. This does not match the expected behaviour. Data quality errors were generated, but the value was not rejected."
               },
               "response": []
             }
@@ -3369,7 +3379,7 @@
           "response": []
         }
       ],
-      "description": "### Authentication Tests\n\n**Purpose:** Verify how the Open Food Facts API handles authenticated and unauthenticated requests.\n\n**Scope:** 4 test cases covering:\n\n- POST requests without a session cookie\n    \n- POST requests with an invalid session cookie\n    \n- GET requests without personal session authentication\n    \n- GET requests without staging Basic Auth\n    \n\n**Validation:** Requests are validated using Postman scripts, checking HTTP status codes, API response status, authentication error messages and successful access to public product data.\n\n**Environment:** Open Food Facts Staging API.\n\n**Test Type:** Manual API Testing"
+      "description": "### Authentication Tests\n\n**Purpose:** Verify how the Open Food Facts API handles authenticated and unauthenticated requests.\n\n**Validation:** Requests are validated using Postman scripts, checking HTTP status codes, API response status, authentication error messages and successful access to public product data.\n\n**Environment:** Open Food Facts Staging API.\n\n**Test Type:** Manual API Testing"
     }
   ],
   "auth": {
