@@ -186,18 +186,14 @@ Products created by the tests use barcodes from the `999000000xxxx` range and th
 
 ## Last run
 
-Run date: 2026-12-21. All assertions passed except six response-time checks, all on write requests that returned HTTP 200. The 3000 ms threshold was chosen by the author and is not taken from a requirement.
+Run date: 2026-12-23. All assertions passed except 8 response-time checks, all on write requests that returned HTTP 200. The 3000 ms threshold was chosen by me and is not taken from a requirement.
+Response time on the staging server may vary.
 
-| Request | Response time |
-|---|---|
-| Create a product | 8484 ms |
-| Update created product | 4016 ms |
-| Negative nutrition | 4166 ms |
-| No product name | 4340 ms |
-| Imaginary category | 8345 ms |
-| String instead of number | 3574 ms |
+## Demo
 
-Response time on the staging server was measured in a single run and may vary.
+[![Collection run in Postman](https://img.youtube.com/vi/UUFUH3TLdQs/maxresdefault.jpg)](https://www.youtube.com/watch?v=UUFUH3TLdQs)
+
+Full collection run in Postman (about 1,5 min).
 
 ## Project status
 
