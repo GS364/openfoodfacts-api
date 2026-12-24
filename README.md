@@ -58,7 +58,7 @@ Source: [Open Food Facts API documentation](https://openfoodfacts.github.io/docu
 | `user_id`, `user_pass` | Username and password of your staging account (see [Staging account](#staging-account)) used by the session and write requests |
 | `barcode` | Barcode used by the *Create and update product* chain (`9990000000008` was used in the test runs) |
 | `app_name`, `app_version`, `app_uuid` | Application identification sent with write requests |
-| `username`, `password` | TODO: describe what these are used for |
+| `username`, `password` | Staging Basic Auth credentials (off / off), used by Setup → Cookie and Auth → User profile; all other requests inherit Basic Auth from the collection settings|
 | `baseline_*` | Filled in by the scripts of the *Ingredients* chain, leave empty |
 
 3. Run **Setup → Cookie** first. Write requests need an authenticated session.
